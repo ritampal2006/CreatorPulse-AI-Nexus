@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CreatorPulse AI — Nexus</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="splash-screen" class="splash-screen" role="status" aria-label="Loading CreatorPulse AI Nexus">
+    <img src="assets/splash.jpg" alt="CreatorPulse AI — Nexus" class="splash-img">
+    <button type="button" id="splash-skip-btn" class="splash-skip">Enter Dashboard</button>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CP</div>
+        <div class="brand-text">
+          <span class="brand-name">CreatorPulse</span>
+          <span class="brand-sub">Nexus Analytics</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="dataset-pill" id="dataset-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="dataset-label">Sample dataset (72 posts)</span>
+        </div>
+        <label class="btn btn-secondary btn-sm file-upload-btn" for="csv-upload-input">
+          Upload CSV / Excel
+          <input type="file" id="csv-upload-input" accept=".csv,.xlsx,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        </label>
+        <button type="button" class="btn btn-ghost btn-sm" id="reset-sample-btn" hidden>
+          Reset Sample
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs-bar" aria-label="Dashboard sections">
+      <div class="tablist scroller" focusgroup="tablist nomemory" aria-label="CreatorPulse workspace tabs">
+        <button type="button" class="tab-btn" id="tab-overview" aria-selected="true" focusgroupstart data-tab="overview">
+          Overview
+        </button>
+        <button type="button" class="tab-btn" id="tab-trends" data-tab="trends">
+          Trend Scout
+        </button>
+        <button type="button" class="tab-btn" id="tab-creators" data-tab="creators">
+          Creator Intelligence
+        </button>
+        <button type="button" class="tab-btn" id="tab-planner" data-tab="planner">
+          Campaign Planner
+        </button>
+        <button type="button" class="tab-btn" id="tab-auditor" data-tab="auditor">
+          Anomaly Auditor
+        </button>
+        <button type="button" class="tab-btn" id="tab-simulator" data-tab="simulator">
+          What-If Simulator
+        </button>
+        <button type="button" class="tab-btn" id="tab-agents" data-tab="agents">
+          Agent Insights
+        </button>
+        <button type="button" class="tab-btn" id="tab-reports" data-tab="reports">
+          Reports &amp; Export
+        </button>
+      </div>
+    </nav>
+
+    <div id="live-status" class="sr-only" role="status" aria-live="polite"></div>
+
+    <main class="panels-container">
+      <!-- 1. OVERVIEW -->
+      <section class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+        <div class="panel-inner">
+          <div class="page-header">
+            <div>
+              <h1>Campaign Overview</h1>
+              <p class="page-subtitle">Performance summary, platform split, and data quality diagnostics across all ingested posts.</p>
+            </div>
+            <div class="header-filters">
+              <label class="inline-field">
+                <span>Platform</span>
+                <select id="overview-platform-filter">
+                  <option value="all">All platforms</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="youtube">YouTube</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="overview-kpis"></div>
+
+          <div class="grid-2-1">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Weekly Views &amp; Post Volume</h2>
+                  <p class="card-desc">Aggregated views by publication week</p>
+                </div>
+              </div>
+              <div class="chart-box" id="overview-weekly-chart"></div>
+            </article>
+
+            <article class="card card-dark">
+              <div class="card-header">
+                <div>
+                  <h2>Platform Split</h2>
+                  <p class="card-desc">Share of views and average engagement</p>
+                </div>
+              </div>
+              <div id="overview-platform-split"></div>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Category Breakdown</h2>
+                  <p class="card-desc">Average views and engagement by content niche</p>
+                </div>
+              </div>
+              <div id="overview-category-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Data Quality Diagnostics</h2>
+                  <p class="card-desc">Validation checks from Phase 2 cleaning pipeline</p>
+                </div>
+              </div>
+              <div id="overview-quality-box"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. TREND SCOUT -->
+      <section class="tab-panel" id="panel-trends" role="tabpanel" aria-labelledby="tab-trends" hidden="until-found">
+        <div class="panel-inner">
+          <div class="page-header">
+            <div>
+              <h1>Trend Scout</h1>
+              <p class="page-subtitle">Hashtags and emerging topics ranked by weekly linear growth slope across captions.</p>
+            </div>
+            <div class="header-filters">
+              <input type="search" id="trend-search" class="input" placeholder="Filter hashtags..." aria-label="Filter hashtags">
+              <select id="trend-status-filter" aria-label="Filter by trend status">
+                <option value="all">All statuses</option>
+                <option value="Rising">Rising</option>
+                <option value="Stable">Stable</option>
+                <option value="Declining">Declining</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-3" id="trend-kpis"></div>
+
+          <div class="grid-2-1">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Hashtag Velocity Table</h2>
+                  <p class="card-desc">Requires 3+ active weeks for slope estimation</p>
+                </div>
+              </div>
+              <div tabindex="0" role="region" aria-labelledby="trend-table-caption" class="table-wrapper">
+                <table id="trend-table">
+                  <caption id="trend-table-caption" class="sr-only">Trending hashtags and weekly growth slopes</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-type="string"><button type="button" commandfor="trend-table" command="--sort" aria-description="Sortable">Hashtag</button></th>
+                      <th scope="col" data-type="number"><button type="button" commandfor="trend-table" command="--sort" aria-description="Sortable">Posts</button></th>
+                      <th scope="col" data-type="number"><button type="button" commandfor="trend-table" command="--sort" aria-description="Sortable">Active Weeks</button></th>
+                      <th scope="col" data-type="number"><button type="button" commandfor="trend-table" command="--sort" aria-description="Sortable">Weekly Slope</button></th>
+                      <th scope="col" data-type="string"><button type="button" commandfor="trend-table" command="--sort" aria-description="Sortable">Status</button></th>
+                    </tr>
+                  </thead>
+                  <tbody id="trend-table-body"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Top Rising Niches</h2>
+                  <p class="card-desc">Highest positive momentum</p>
+                </div>
+              </div>
+              <div id="trend-rising-bars"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CREATOR INTELLIGENCE -->
+      <section class="tab-panel" id="panel-creators" role="tabpanel" aria-labelledby="tab-creators" hidden="until-found">
+        <div class="panel-inner">
+          <div class="page-header">
+            <div>
+              <h1>Creator Intelligence</h1>
+              <p class="page-subtitle">Creator leaderboard, verified engagement metrics, and Random Forest view prediction.</p>
+            </div>
+            <div class="header-filters">
+              <input type="search" id="creator-search" class="input" placeholder="Search creator ID..." aria-label="Search creator ID">
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Creator Leaderboard</h2>
+                  <p class="card-desc">Click any column header to sort</p>
+                </div>
+              </div>
+              <div tabindex="0" role="region" aria-labelledby="creator-table-caption" class="table-wrapper">
+                <table id="creator-table">
+                  <caption id="creator-table-caption" class="sr-only">Creator performance leaderboard</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-type="string"><button type="button" commandfor="creator-table" command="--sort" aria-description="Sortable">Creator</button></th>
+                      <th scope="col" data-type="string"><button type="button" commandfor="creator-table" command="--sort" aria-description="Sortable">Platform</button></th>
+                      <th scope="col" data-type="string"><button type="button" commandfor="creator-table" command="--sort" aria-description="Sortable">Category</button></th>
+                      <th scope="col" data-type="number"><button type="button" commandfor="creator-table" command="--sort" aria-description="Sortable">Posts</button></th>
+                      <th scope="col" data-type="number"><button type="button" commandfor="creator-table" command="--sort" aria-description="Sortable">Avg Views</button></th>
+                      <th scope="col" data-type="number"><button type="button" commandfor="creator-table" command="--sort" aria-description="Sortable">Median Views</button></th>
+                      <th scope="col" data-type="number"><button type="button" commandfor="creator-table" command="--sort" aria-description="Sortable">Eng. Rate</button></th>
+                      <th scope="col" data-type="number"><button type="button" commandfor="creator-table" command="--sort" aria-description="Sortable">Est. Fee</button></th>
+                    </tr>
+                  </thead>
+                  <tbody id="creator-table-body"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <div class="stack-col">
+              <article class="card card-dark">
+                <div class="card-header">
+                  <div>
+                    <h2>ML Model Evaluation</h2>
+                    <p class="card-desc">Creator-grouped holdout validation</p>
+                  </div>
+                </div>
+                <div id="ml-metrics-box"></div>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Predict Post Views</h2>
+                    <p class="card-desc">Test a planned post against the trained model</p>
+                  </div>
+                </div>
+                <form id="predict-form" class="form-stack">
+                  <div class="form-row-2">
+                    <label class="field">
+                      <span>Platform</span>
+                      <select id="pred-platform">
+                        <option value="instagram">Instagram</option>
+                        <option value="youtube">YouTube</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>Category</span>
+                      <select id="pred-category"></select>
+                    </label>
+                  </div>
+                  <div class="form-row-2">
+                    <label class="field">
+                      <span>Followers</span>
+                      <input type="number" id="pred-followers" class="input" value="180000" min="100" step="1000">
+                    </label>
+                    <label class="field">
+                      <span>Day of Week</span>
+                      <select id="pred-weekday">
+                        <option value="0">Monday</option>
+                        <option value="1">Tuesday</option>
+                        <option value="2">Wednesday</option>
+                        <option value="3">Thursday</option>
+                        <option value="4" selected>Friday</option>
+                        <option value="5">Saturday</option>
+                        <option value="6">Sunday</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="field">
+                    <span>Draft Caption &amp; Hashtags</span>
+                    <textarea id="pred-caption" class="input" rows="2">Hands-on desk setup tour with new wireless gear #tech #desksetup #minimal</textarea>
+                  </label>
+                  <button type="submit" class="btn btn-primary">Estimate Views</button>
+                  <div class="prediction-result" id="prediction-output" aria-live="polite"></div>
+                </form>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CAMPAIGN PLANNER -->
+      <section class="tab-panel" id="panel-planner" role="tabpanel" aria-labelledby="tab-planner" hidden="until-found">
+        <div class="panel-inner">
+          <div class="page-header">
+            <div>
+              <h1>Campaign Planner</h1>
+              <p class="page-subtitle">Define your campaign brief and run greedy historical views-per-fee budget allocation.</p>
+            </div>
+          </div>
+
+          <div class="grid-1-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Campaign Brief</h2>
+                  <p class="card-desc">Set budget constraints and target focus</p>
+                </div>
+              </div>
+              <form id="planner-form" class="form-stack">
+                <label class="field">
+                  <span>Campaign Name</span>
+                  <input type="text" id="brief-name" class="input" value="Q1 Creator Launch">
+                </label>
+                <label class="field">
+                  <span>Objective</span>
+                  <select id="brief-objective">
+                    <option value="reach">Maximize Expected Views</option>
+                    <option value="engagement">Balanced Reach &amp; Engagement</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Target Platform</span>
+                  <select id="brief-platform">
+                    <option value="all">All Platforms</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="youtube">YouTube</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Total Budget ($)</span>
+                  <input type="number" id="brief-budget" class="input" value="12000" min="100" step="250">
+                </label>
+                <button type="submit" class="btn btn-primary">Optimize Allocation</button>
+              </form>
+            </article>
+
+            <div class="stack-col">
+              <div class="kpi-grid kpi-grid-3" id="planner-kpis"></div>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Recommended Creator Roster</h2>
+                    <p class="card-desc">Toggle creators manually or use the optimizer selection</p>
+                  </div>
+                </div>
+                <div tabindex="0" role="region" aria-labelledby="planner-table-caption" class="table-wrapper">
+                  <table id="planner-table">
+                    <caption id="planner-table-caption" class="sr-only">Campaign budget allocation plan</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Select</th>
+                        <th scope="col">Creator</th>
+                        <th scope="col">Platform</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Est. Fee</th>
+                        <th scope="col">Expected Views</th>
+                        <th scope="col">Views / $</th>
+                      </tr>
+                    </thead>
+                    <tbody id="planner-table-body"></tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ANOMALY AUDITOR -->
+      <section class="tab-panel" id="panel-auditor" role="tabpanel" aria-labelledby="tab-auditor" hidden="until-found">
+        <div class="panel-inner">
+          <div class="page-header">
+            <div>
+              <h1>Anomaly Auditor</h1>
+              <p class="page-subtitle">Isolation Forest outlier detection across views, likes, comments, and engagement rate. Flags require human review.</p>
+            </div>
+            <div class="header-filters">
+              <label class="inline-field">
+                <span>Contamination</span>
+                <select id="anomaly-contamination">
+                  <option value="0.05" selected>5% (Standard)</option>
+                  <option value="0.10">10% (Strict)</option>
+                  <option value="0.03">3% (Lenient)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-3" id="auditor-kpis"></div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Flagged Posts Queue</h2>
+                <p class="card-desc">Mark each flagged post after manual inspection</p>
+              </div>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="auditor-table-caption" class="table-wrapper">
+              <table id="auditor-table">
+                <caption id="auditor-table-caption" class="sr-only">Anomaly detection flagged posts</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Creator</th>
+                    <th scope="col">Post ID</th>
+                    <th scope="col">Platform</th>
+                    <th scope="col">Views</th>
+                    <th scope="col">Likes</th>
+                    <th scope="col">Comments</th>
+                    <th scope="col">Eng. Rate</th>
+                    <th scope="col">Signal</th>
+                    <th scope="col">Review Status</th>
+                  </tr>
+                </thead>
+                <tbody id="auditor-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. WHAT-IF SIMULATOR -->
+      <section class="tab-panel" id="panel-simulator" role="tabpanel" aria-labelledby="tab-simulator" hidden="until-found">
+        <div class="panel-inner">
+          <div class="page-header">
+            <div>
+              <h1>What-If Simulator</h1>
+              <p class="page-subtitle">Remove or replace a creator from the active roster and compare projected campaign outcomes.</p>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="sim-controls">
+              <label class="field">
+                <span>Action</span>
+                <select id="sim-action">
+                  <option value="remove">Remove creator</option>
+                  <option value="replace">Replace creator with another</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Target Creator</span>
+                <select id="sim-target-creator"></select>
+              </label>
+              <label class="field" id="sim-replacement-wrap" hidden>
+                <span>Replacement Creator</span>
+                <select id="sim-replacement-creator"></select>
+              </label>
+              <div class="sim-btn-wrap">
+                <button type="button" class="btn btn-primary" id="sim-run-btn">Run Scenario</button>
+                <button type="button" class="btn btn-secondary" id="sim-reset-btn">Reset</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="grid-2" id="sim-comparison-grid"></div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Simulated Roster</h2>
+                <p class="card-desc">Updated creator metrics after scenario adjustment</p>
+              </div>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="sim-table-caption" class="table-wrapper">
+              <table id="sim-table">
+                <caption id="sim-table-caption" class="sr-only">Simulated creator roster</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Creator</th>
+                    <th scope="col">Platform</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Avg Views</th>
+                    <th scope="col">Median Views</th>
+                    <th scope="col">Eng. Rate</th>
+                    <th scope="col">Est. Fee</th>
+                  </tr>
+                </thead>
+                <tbody id="sim-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. AGENT INSIGHTS -->
+      <section class="tab-panel" id="panel-agents" role="tabpanel" aria-labelledby="tab-agents" hidden="until-found">
+        <div class="panel-inner">
+          <div class="page-header">
+            <div>
+              <h1>Agent Insights</h1>
+              <p class="page-subtitle">Automated findings from each specialist agent and synthesized Campaign Manager strategy.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="rerun-agents-btn">Refresh Reports</button>
+          </div>
+
+          <div class="agent-grid" id="agent-cards"></div>
+
+          <article class="card card-dark" id="campaign-manager-card"></article>
+        </div>
+      </section>
+
+      <!-- 8. REPORTS & EXPORT -->
+      <section class="tab-panel" id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden="until-found">
+        <div class="panel-inner">
+          <div class="page-header">
+            <div>
+              <h1>Reports &amp; Export</h1>
+              <p class="page-subtitle">Download individual CSV datasets or the complete CreatorPulse evaluation bundle (.zip).</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="download-zip-btn">
+              Download All Reports (.zip)
+            </button>
+          </div>
+
+          <div class="export-grid" id="export-cards"></div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Data Quality Report Preview</h2>
+                <p class="card-desc">data_quality_report.txt</p>
+              </div>
+            </div>
+            <pre class="report-pre" id="quality-report-preview"></pre>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
